@@ -36,6 +36,18 @@ em{background:#1d5fb8;color:#fff;padding:0 6px;margin-right:6px}em.t1{background
 .st{display:flex;gap:4px;align-items:center}.st span{width:12vmin}.st i{flex:1;height:2vmin;background:#222}.st b{display:block;height:100%;background:#3c3}
 .gr{display:flex;gap:3px;margin-top:3px}.gr img{width:18%;border:2px solid #444;filter:grayscale(1)}.gr img.on{border-color:#e2303b;filter:none}
 .big{height:52vmin;align-self:center;border:3px solid #ffb02e}
+/* layar pilih arena */
+.prev{position:relative;align-self:center;margin:1.5vmin 0;height:50vmin;aspect-ratio:16/9;border:3px solid #ffb02e;border-radius:10px;overflow:hidden;box-shadow:0 0 0 5px #0009,0 8px 30px #000c}
+.prev img{width:100%;height:100%;object-fit:cover;display:block}
+.prev figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:3vmin 3vmin 1vmin;background:linear-gradient(#0000,#000d);font-size:5.5vmin;letter-spacing:.05em}
+.prev figcaption span{font-size:4vmin;opacity:.75}
+#ov .tabs{gap:1.5vmin}
+#ov .tabs button{transform:none;box-shadow:none;border:2px solid #ffffff30;border-radius:99px;background:#120c22cc;color:#cfc6e6;font-size:4.2vmin;padding:1vmin 3.5vmin}
+#ov .tabs button.on{border-color:#ffb02e;background:#ffb02e;color:#1a0c05}
+#ov .act{display:flex;justify-content:space-between;align-items:center;align-self:center;width:89vmin;max-width:94%;margin-top:2vmin;padding-top:2vmin;border-top:1px solid #fff3}
+#ov .act button{box-shadow:none;font-size:5.5vmin;padding:1vmin 5vmin}
+#ov .act .back{background:#0008;border-color:#fff8;color:#fff}
+#ov .act .go{background:linear-gradient(#ff4a4a,#a80f18);border-color:#ffd27a;color:#fff;font-size:7vmin;padding:.6vmin 10vmin;box-shadow:0 0 18px #ff3b3baa}
 </style></head><body>
 <div id="st"><canvas id="c" width="960" height="540"></canvas><div id="pad" hidden></div><div id="ov"></div></div>
 <script>
@@ -104,7 +116,8 @@ function choose(m){mode=m;const panel=(p,tag,open)=>{const r=R[sel[p]],hide=p&&!
 const vs=m=='vs';show('<h2>CHOOSE FIGHTER</h2><div class="pns">'+panel(0,'P1',1)+panel(1,vs&&duo?'P2':'CPU',vs)+'</div>',[[['Kembali',home],['Pilih arena',arenas],...(vs?[[duo?'2 pemain':'Lawan CPU',()=>{duo=!duo;choose(m)}]]:[])]]);
 ov.querySelectorAll('.gr img').forEach(e=>e.onclick=()=>{const p=+e.dataset.p;if(p&&!vs)return;sel[p]=+e.dataset.i;choose(m);mc(R[sel[p]][9]+'!')})}
 const ARN=['Gang Malam','Panggung Metal','Skatepark','Lapangan Kota'];let map=0;
-function arenas(){IMG.arena=IMG['a'+map];show(`<h2>PILIH ARENA</h2><img class="big" src="${ASET['a'+map]}">`,[ARN.map((n,i)=>[n,()=>{map=i;arenas();mc(n)},i==map]),[['Kembali',()=>choose(mode)],['FIGHT!',begin]]])}
+function arenas(){IMG.arena=IMG['a'+map];show(`<h2>PILIH ARENA</h2><figure class="prev"><img src="${ASET['a'+map]}" alt="${ARN[map]}"><figcaption><b>${ARN[map]}</b><span>${map+1} / ${ARN.length}</span></figcaption></figure>`,[ARN.map((n,i)=>[n,()=>{map=i;arenas();mc(n)},i==map])],'tabs');
+const act=document.createElement('div');act.className='act';[['‹ Kembali','back',()=>choose(mode)],['FIGHT!','go',begin]].forEach(([n,c,fn])=>{const b=document.createElement('button');b.textContent=n;b.className=c;b.onclick=fn;act.append(b)});ov.append(act)}
 function begin(){streak=0;lives=2;lap=0;queue=[0,1,2,3,4].filter(i=>i!=sel[0]).sort(()=>Math.random()-.5);next()}
 function next(){if(mode=='champ')sel[1]=queue[lap];if(mode=='arcade'){let i;do i=Math.random()*5|0;while(i==sel[0]||i==sel[1]);sel[1]=i}
 cpu=!(mode=='vs'&&duo);lv=mode=='champ'?[.8,1.1,1.6][lap]:1;F=[];F=[make(0),make(1)];round=1;newRound();mc(R[sel[0]][9]+'! lawan! '+R[sel[1]][9]+'! Fight!');ov.hidden=true;pad.hidden=false;if(mode=='champ')say(LAP[lap]+', Mulai!',100)}
@@ -115,6 +128,8 @@ else if(lives){lives--;show('<h2>Kalah. Kesempatan tersisa setelah ini: '+lives+
 else show('<h2>Gugur dari turnamen</h2>',[[['Ulangi turnamen',begin],menuBtn]])}
 else if(mode=='arcade'){if(win)show('<h2>Menang beruntun: '+(++streak)+'</h2>',[[['Musuh berikutnya',next],menuBtn]]);else show('<h2>Game over. Total menang: '+streak+'</h2>',[[['Main lagi',begin],menuBtn]])}
 else show('<h2>'+R[sel[win?0:1]][0]+' menang!</h2>',[[['Tanding ulang',next],['Ganti petarung',()=>choose('vs')],menuBtn]])}
+// buat petarung baru; jumlah kemenangan ronde sebelumnya dipertahankan
+function make(i){return{p:i,r:R[sel[i]],x:i?680:280,y:0,vy:0,z:0,face:i?-1:1,hp:100,rage:0,win:F[i]?F[i].win:0,a:null,stun:0,down:0,hit:0,combo:0,walk:0,block:false,crouch:false}}
 function newRound(){F=[make(0),make(1)];time=60*60;state='fight';say('Ronde '+round+', Mulai!',80)}
 function say(s,t){msg=s;mt=t}
 const keys=[{l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',si:'KeyQ',so:'KeyE',lp:'KeyU',rp:'KeyI',lk:'KeyJ',rk:'KeyK',ul:'KeyO'},
